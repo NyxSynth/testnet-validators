@@ -1,0 +1,73 @@
+services:
+  nyx-hsm-enclave:
+    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node:testnet-v2}
+    container_name: nyx-ext-hsm
+    restart: unless-stopped
+    environment:
+      NYX_HSM_SECRET: "${NYX_HSM_SECRET:?Set NYX_HSM_SECRET (>=16 chars) in .env}"
+    command:
+      - python
+      - run_bcp.py
+      - hsm-signer
+      - --node-id
+      - "${NYX_NODE_ID:-ext-val-01}"
+      - --seed-file
+      - /hsm/seed.key
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "9400"
+      - --db
+      - /hsm/hsm_watermarks.db
+    volumes:
+      - ./hsm:/hsm
+    networks:
+      - nyx_internal
+
+  nyx-validator:
+    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node:testnet-v2}
+    container_name: nyx-ext-validator
+    restart: unless-stopped
+    depends_on:
+      - nyx-hsm-enclave
+    environment:
+      NYX_CHAIN_ID: "${NYX_CHAIN_ID:-nyxsynth-testnet-2}"
+      NYX_NODE_ID: "${NYX_NODE_ID:-ext-val-01}"
+      NYX_P2P_SEEDS: "${NYX_P2P_SEEDS:-platform.nyxsynth.com:9100}"
+      NYX_HSM_URL: "http://nyx-hsm-enclave:9400"
+      NYX_HSM_SECRET: "${NYX_HSM_SECRET:?Set NYX_HSM_SECRET (>=16 chars) in .env}"
+      NYX_GENESIS_FILE: "${NYX_GENESIS_FILE:-}"
+      NYX_COMMISSION_BPS: "${NYX_COMMISSION_BPS:-800}"
+    command:
+      - python
+      - run_bcp.py
+      - node
+      - --id
+      - "${NYX_NODE_ID:-ext-val-01}"
+      - --host
+      - "0.0.0.0"
+      - --p2p-port
+      - "9100"
+      - --rpc-port
+      - "8100"
+      - --data-dir
+      - /data
+    ports:
+      - "9100:9100"
+      - "8100:8100"
+    volumes:
+      - nyx_val_data:/data
+    networks:
+      - nyx_internal
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  nyx_val_data:
+
+networks:
+  nyx_internal:
+    driver: bridge
