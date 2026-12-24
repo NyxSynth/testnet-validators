@@ -38,5 +38,5 @@ fi
 docker compose -f docker-compose.validator.yml up -d
 echo "[OK] Containers started. Checking local health on http://127.0.0.1:8100/health ..."
 sleep 3
-curl -s http://127.0.0.1:8100/health || echo "[INFO] Node still initializing — run 'docker logs -f nyx-ext-validator' to follow sync."
+curl -s http://127.0.0.1:8100/health || echo "[INFO] Node still initializing. Run 'docker logs -f nyx-ext-validator' to follow sync."
 echo ""
