@@ -58,3 +58,7 @@ python run_bcp.py genesis-cosign \
 - Validator signing keys and double-sign watermarks live inside the isolated `nyx-hsm-enclave` container (`./hsm`), completely separate from the main validator node state (`nyx_val_data`).
 - Testnet `NYX` has zero monetary value and is strictly non-transferable.
 - Questions or gentx submissions: open a PR in `gentx/` or email `contact@nyxsynth.com`.
+
+## Machine-Readable Context
+- `llms.txt`: https://platform.nyxsynth.com/llms.txt
+- Python SDK & MCP Server (PyPI, zero dependencies): `pip install nyxsynth-mcp` (https://pypi.org/project/nyxsynth-mcp/)
