@@ -80,3 +80,12 @@ bash verify-node.sh
 ```
 
 For validator onboarding, genesis ceremony coordination, or exchange integration questions, reach our engineering team asynchronously at `contact@nyxsynth.com`.
+
+## Machine-Readable Discovery & SDK Endpoints
+
+- **x402 Payment Discovery Manifest:** `https://platform.nyxsynth.com/.well-known/x402` and `https://explorer.nyxsynth.com/.well-known/x402`
+- **Google A2A Agent Card:** `https://platform.nyxsynth.com/.well-known/agent.json` and `https://explorer.nyxsynth.com/.well-known/agent.json`
+- **LLM Context (`llms.txt`):** `https://platform.nyxsynth.com/llms.txt` and `https://explorer.nyxsynth.com/llms.txt`
+- **OpenAPI 3.1 Spec:** `https://platform.nyxsynth.com/api/openapi.json`
+- **Zero-Dependency Python HTTP 402 SDK + MCP Server (`v0.2.7`):** `pip install nyxsynth-mcp` (`https://pypi.org/project/nyxsynth-mcp/`)
+- **Browser Red-Team & SQLite WAL Crash-Recovery Sandbox:** `https://platform.nyxsynth.com/arena`
