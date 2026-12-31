@@ -82,3 +82,14 @@ To boot with the sealed genesis file, place it at `./genesis/genesis.json` (alre
 ## Anti-Slashing & Key Isolation
 - Validator signing keys and double-sign watermarks live inside the isolated `nyx-hsm-enclave` container (`./hsm`), separate from the main validator node state (`nyx_val_data`).
 - Testnet `NYX` has zero monetary value and is non-transferable.
+
+## Rolling SQLite Compaction (Optional Daily Maintenance)
+Validator state and full block history live in `/data/bcp.db` inside `nyx_val_data`. Over a 30-day soak, operators can run the included stdlib-only compactor (`compact-validator-db.py`), which preserves 100% of state tables plus genesis (`height <= 1`) and the latest `5,000` blocks, verifies row counts and `PRAGMA quick_check` before swapping, and restarts the validator cleanly once the DB exceeds `8.0 GiB`:
+```bash
+# Preview without stopping the validator
+sudo python3 compact-validator-db.py --dry-run
+
+# Daily cron at 03:30 UTC (only compacts once DB exceeds 8 GiB)
+30 3 * * * /usr/bin/python3 /opt/nyx-validator/compact-validator-db.py --keep-blocks 5000 --min-gb 8.0 >> /var/log/nyx-compact.log 2>&1
+```
+Pass `--container`, `--db-path`, or `--health-url ""` if you customized Compose names or RPC bindings.
