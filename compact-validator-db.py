@@ -175,12 +175,21 @@ def compact_sqlite_db(db_path: Path, keep_blocks: int) -> tuple[int, int, int]:
                     os.chown(p, st.st_uid, st.st_gid)
                 os.chmod(p, st.st_mode & 0o777)
 
-        for suffix in ("", "-wal", "-shm"):
-            old_f = Path(f"{db_path}{suffix}")
-            if old_f.exists():
-                old_f.unlink()
+        # Atomically replace db_path WITHOUT unlinking it first so a failed rename
+        # never leaves the validator with a missing/empty database. Clean up stale
+        # WAL/SHM sidecars only after the rename succeeds.
         os.replace(tmp_db, db_path)
         swapped = True
+        for suffix in ("-wal", "-shm"):
+            old_sidecar = Path(f"{db_path}{suffix}")
+            if old_sidecar.exists():
+                old_sidecar.unlink()
+        if hasattr(os, "O_DIRECTORY"):
+            dir_fd = os.open(str(db_path.parent), os.O_RDONLY)
+            try:
+                os.fsync(dir_fd)
+            finally:
+                os.close(dir_fd)
         return kept_blocks, total_blocks, max_h
     finally:
         if not swapped:
