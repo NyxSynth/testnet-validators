@@ -1,13 +1,11 @@
 services:
   nyx-hsm-enclave:
-    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node:testnet-v2}
+    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node@sha256:bce066f4b62ba3738476cfef8bc65a1527f5c52a28fac904cd08e22955de1556}
     container_name: nyx-ext-hsm
     restart: unless-stopped
     environment:
       NYX_HSM_SECRET: "${NYX_HSM_SECRET:?Set NYX_HSM_SECRET (>=16 chars) in .env}"
     command:
-      - python
-      - run_bcp.py
       - hsm-signer
       - --node-id
       - "${NYX_NODE_ID:-ext-val-01}"
@@ -21,26 +19,31 @@ services:
       - /hsm/hsm_watermarks.db
     volumes:
       - ./hsm:/hsm
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9400/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
     networks:
       - nyx_internal
 
   nyx-validator:
-    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node:testnet-v2}
+    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node@sha256:bce066f4b62ba3738476cfef8bc65a1527f5c52a28fac904cd08e22955de1556}
     container_name: nyx-ext-validator
     restart: unless-stopped
     depends_on:
-      - nyx-hsm-enclave
+      nyx-hsm-enclave:
+        condition: service_healthy
     environment:
       NYX_CHAIN_ID: "${NYX_CHAIN_ID:-nyxsynth-testnet-2}"
       NYX_NODE_ID: "${NYX_NODE_ID:-ext-val-01}"
       NYX_P2P_SEEDS: "${NYX_P2P_SEEDS:-platform.nyxsynth.com:9100}"
+      NYX_ADVERTISE_HOST: "${NYX_ADVERTISE_HOST:-}"
       NYX_HSM_URL: "http://nyx-hsm-enclave:9400"
       NYX_HSM_SECRET: "${NYX_HSM_SECRET:?Set NYX_HSM_SECRET (>=16 chars) in .env}"
       NYX_GENESIS_FILE: "${NYX_GENESIS_FILE:-}"
       NYX_COMMISSION_BPS: "${NYX_COMMISSION_BPS:-800}"
     command:
-      - python
-      - run_bcp.py
       - node
       - --id
       - "${NYX_NODE_ID:-ext-val-01}"
@@ -54,9 +57,10 @@ services:
       - /data
     ports:
       - "9100:9100"
-      - "8100:8100"
+      - "127.0.0.1:8100:8100"
     volumes:
       - nyx_val_data:/data
+      - ./genesis:/genesis:ro
     networks:
       - nyx_internal
     healthcheck:
