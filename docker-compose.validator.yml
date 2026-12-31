@@ -1,6 +1,6 @@
 services:
   nyx-hsm-enclave:
-    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node@sha256:bce066f4b62ba3738476cfef8bc65a1527f5c52a28fac904cd08e22955de1556}
+    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node@sha256:c0826910cc8c2e11027eb46baade47cee0ba5337deacdc8ba29f9137d13c01af}
     container_name: nyx-ext-hsm
     restart: unless-stopped
     environment:
@@ -28,7 +28,7 @@ services:
       - nyx_internal
 
   nyx-validator:
-    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node@sha256:bce066f4b62ba3738476cfef8bc65a1527f5c52a28fac904cd08e22955de1556}
+    image: ${NYX_NODE_IMAGE:-ghcr.io/nyxsynth/bcp-node@sha256:c0826910cc8c2e11027eb46baade47cee0ba5337deacdc8ba29f9137d13c01af}
     container_name: nyx-ext-validator
     restart: unless-stopped
     depends_on:
